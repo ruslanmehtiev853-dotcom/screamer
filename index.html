@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <title></title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; width: 100%; height: 100%;
+      overflow: hidden; background: #000;
+    }
+    #scare {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; background: #000;
+    }
+    #start {
+      position: fixed; inset: 0; z-index: 2;
+      display: none; align-items: center; justify-content: center;
+      padding: 24px; border: 0; background: #000;
+      color: #fff; font: 600 18px system-ui, sans-serif;
+      text-align: center;
+    }
+    #start.show { display: flex; }
+  </style>
+</head>
+<body>
+  <video id="scare"
+    src="https://raw.githubusercontent.com/pizdishey/SCREAMER/main/media/video.mp4"
+    autoplay loop playsinline preload="auto"></video>
+  <button id="start" type="button">Нажми, чтобы запустить скример со звуком</button>
+  <script>
+    const video = document.getElementById('scare');
+    const start = document.getElementById('start');
+
+    async function tryPlay(withSound = true) {
+      video.muted = !withSound;
+      try {
+        await video.play();
+        start.classList.remove('show');
+      } catch (_) {
+        start.classList.add('show');
+      }
+    }
+
+    // Сначала пробуем запустить видео со звуком.
+    tryPlay(true);
+
+    // Если браузер запретил автозапуск со звуком — первое касание запускает его.
+    start.addEventListener('click', async () => {
+      try {
+        if (document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        }
+      } catch (_) {}
+      tryPlay(true);
+    });
+
+    // Также разрешаем запуск первым касанием любой части экрана.
+    document.addEventListener('pointerdown', async () => {
+      if (start.classList.contains('show')) {
+        try {
+          if (document.documentElement.requestFullscreen) {
+            await document.documentElement.requestFullscreen();
+          }
+        } catch (_) {}
+        tryPlay(true);
+      }
+    }, { once: true });
+  </script>
+</body>
+</html>
